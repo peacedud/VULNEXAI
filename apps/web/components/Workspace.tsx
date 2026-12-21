@@ -16,14 +16,7 @@ import {
   X,
   LibraryBig,
 } from "lucide-react";
-import {
-  BarChart,
-  Bar,
-  ResponsiveContainer,
-  XAxis,
-  Tooltip,
-  Cell,
-} from "recharts";
+import { BarChart, Bar, XAxis, Tooltip, Cell } from "recharts";
 import { send, Logo, Theme, date } from "./shared";
 import { Status, useAction, useResource } from "./resource";
 import {
@@ -48,36 +41,40 @@ function Chart({
   severity?: boolean;
 }) {
   return (
-    <ResponsiveContainer height={170} width="100%">
-      <BarChart data={data} margin={{ left: 4, right: 4, top: 14 }}>
-        <XAxis
-          dataKey="date"
-          tick={{ fontSize: 11, fill: "var(--muted)" }}
-          tickLine={false}
-        />
-        <Tooltip
-          cursor={false}
-          contentStyle={{
-            background: "var(--surface)",
-            borderRadius: 0,
-            color: "var(--ink)",
-          }}
-        />
-        <Bar
-          dataKey="items"
-          fill="var(--ink)"
-          maxBarSize={50}
-          isAnimationActive={false}
-        >
-          {data.map((x, i) => (
-            <Cell
-              key={i}
-              fill={severity && i === 0 ? "var(--red)" : "var(--ink)"}
-            />
-          ))}
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
+    <BarChart
+      responsive
+      width="100%"
+      height={170}
+      data={data}
+      margin={{ left: 4, right: 4, top: 14 }}
+    >
+      <XAxis
+        dataKey="date"
+        tick={{ fontSize: 11, fill: "var(--muted)" }}
+        tickLine={false}
+      />
+      <Tooltip
+        cursor={false}
+        contentStyle={{
+          background: "var(--surface)",
+          borderRadius: 0,
+          color: "var(--ink)",
+        }}
+      />
+      <Bar
+        dataKey="items"
+        fill="var(--ink)"
+        maxBarSize={50}
+        isAnimationActive={false}
+      >
+        {data.map((x, i) => (
+          <Cell
+            key={i}
+            fill={severity && i === 0 ? "var(--red)" : "var(--ink)"}
+          />
+        ))}
+      </Bar>
+    </BarChart>
   );
 }
 function Dashboard() {
