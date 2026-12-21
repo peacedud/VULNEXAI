@@ -1,0 +1,49 @@
+name: private review checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install and provision
+        run: |
+          python -m pip install -r apps/api/requirements.txt pytest pypdf playwright
+          python scripts/setup.py
+          chmod 644 database/init.sh
+          docker compose up -d --wait
+          alembic upgrade head
+          alembic check
+          python scripts/deploy.py review.example.org --check
+          docker run --rm --network none -e SITE_HOST=review.example.org -v "$PWD/infrastructure/caddy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile
+          npm ci --prefix apps/web
+      - name: Test database, API, worker and parser
+        run: |
+          PYTHONPATH=apps/api:services/analysis-worker celery -A jobs worker -c 2 >worker.log 2>&1 &
+          worker=$!
+          trap 'kill "$worker"' EXIT
+          python -m pytest -q tests
+          python scripts/benchmark.py
+      - name: Build frontend
+        run: npm run build --prefix apps/web
+      - name: Run Chromium workflow
+        run: |
+          PYTHONPATH=apps/api:services/analysis-worker celery -A jobs worker -c 2 >worker.log 2>&1 &
+          uvicorn main:app --app-dir apps/api --port 8100 &
+          npm run start --prefix apps/web &
+          curl --retry 20 --retry-all-errors --retry-delay 2 --fail http://localhost:3000/api/v1/health
+          CHROMIUM="$(command -v google-chrome)" python tests/e2e/workflow.py
+      - name: Check backend image
+        run: docker build -f infrastructure/docker/backend.Dockerfile -t vulnex-backend:ci .
+      - name: Check web image
+        run: docker build -f infrastructure/docker/web.Dockerfile -t vulnex-web:ci .
+      - if: always()
+        run: docker compose down
