@@ -1,0 +1,81 @@
+# docker compose -f docker-compose.yml -f compose.app.yml up --build -d
+x-backend: &backend
+  image: vulnex-backend:local
+  build:
+    context: .
+    dockerfile: infrastructure/docker/backend.Dockerfile
+  env_file: .env
+  environment: &config
+    DATABASE_URL: postgresql+psycopg://vulnex:${APP_DB_PASSWORD:?Run setup}@postgres:5432/vulnex
+    REDIS_URL: redis://redis:6379/0
+    POSTGRES_PASSWORD: ""
+    SUPABASE_SERVICE_ROLE_KEY: ""
+    GITHUB_CLIENT_SECRET: ""
+  restart: unless-stopped
+  read_only: true
+  tmpfs: ["/tmp:size=96m,mode=1777,noexec,nosuid,nodev"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 80
+  mem_limit: 1024m
+  cpus: 1.5
+  depends_on:
+    postgres: {condition: service_healthy}
+    redis: {condition: service_healthy}
+services:
+  postgres:
+    networks: [default, restricted]
+  redis:
+    networks: [default, restricted]
+  migrate:
+    <<: *backend
+    restart: "no"
+    command: ["alembic","upgrade","head"]
+  api:
+    <<: *backend
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:8100:8100"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://127.0.0.1:8100/api/v1/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  worker:
+    networks: [restricted]
+    <<: *backend
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    command: ["celery","-A","jobs","worker","-c","2","-l","INFO","--without-gossip","--without-mingle"]
+    healthcheck:
+      test: ["CMD-SHELL","celery -A jobs inspect ping --timeout 4 --destination celery@$$HOSTNAME | grep -q pong"]
+      interval: 45s
+      timeout: 25s
+      retries: 3
+  beat:
+    networks: [restricted]
+    <<: *backend
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    command: ["celery","-A","jobs","beat","-s","/tmp/schedule","-l","INFO"]
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+    ports: ["3000:3000"]
+    environment:
+      API_URL: http://api:8100
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(+!r.ok))"]
+      interval: 20s
+      timeout: 5s
+      retries: 4
+
+networks:
+  restricted:
+    internal: true

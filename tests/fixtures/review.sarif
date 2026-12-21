@@ -1,0 +1,5 @@
+{
+  "version":"2.1.0",
+  "runs":[{"tool":{"driver":{"name":"Fixture","rules":[{"id":"DOC-01","name":"Documentation review","properties":{"precision":"medium"}}]}},
+    "results":[{"ruleId":"DOC-01","level":"note","message":{"text":"Synthetic review item. Check the release note."},"locations":[{"physicalLocation":{"artifactLocation":{"uri":"example.py"},"region":{"startLine":1}}}]}]}]
+}

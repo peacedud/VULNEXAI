@@ -1,0 +1,21 @@
+{
+  "properties": {
+    "format": {
+      "type": "string",
+      "enum": [
+        "pdf",
+        "md",
+        "csv",
+        "json",
+        "sarif"
+      ],
+      "title": "Format"
+    }
+  },
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "format"
+  ],
+  "title": "Format"
+}

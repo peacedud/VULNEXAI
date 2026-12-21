@@ -1,0 +1,49 @@
+{
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Project Id"
+    },
+    "target": {
+      "type": "string",
+      "maxLength": 240,
+      "minLength": 1,
+      "title": "Target"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "File",
+        "Repository",
+        "Website"
+      ],
+      "title": "Mode"
+    },
+    "program_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Program Id"
+    },
+    "authorized": {
+      "type": "boolean",
+      "title": "Authorized"
+    }
+  },
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "project_id",
+    "target",
+    "mode",
+    "authorized"
+  ],
+  "title": "Scope"
+}

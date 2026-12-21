@@ -1,0 +1,20 @@
+{
+  "properties": {
+    "state": {
+      "type": "string",
+      "title": "State"
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 1200,
+      "title": "Note"
+    }
+  },
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "state",
+    "note"
+  ],
+  "title": "Decision"
+}

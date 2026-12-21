@@ -1,0 +1,41 @@
+{
+  "properties": {
+    "researcher": {
+      "type": "string",
+      "maxLength": 100,
+      "title": "Researcher"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2500,
+      "title": "Description"
+    },
+    "redacted": {
+      "type": "boolean",
+      "title": "Redacted",
+      "default": true
+    },
+    "findings": {
+      "items": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "type": "array",
+      "maxItems": 500,
+      "title": "Findings"
+    },
+    "reviewed": {
+      "type": "boolean",
+      "title": "Reviewed",
+      "default": false
+    }
+  },
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "researcher",
+    "description",
+    "findings"
+  ],
+  "title": "Draft"
+}

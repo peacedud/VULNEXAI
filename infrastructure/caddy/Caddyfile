@@ -1,0 +1,14 @@
+{$SITE_HOST} {
+	header {
+		-Server
+		Strict-Transport-Security "max-age=2592000"
+		X-Content-Type-Options "nosniff"
+	}
+	request_body {
+		max_size 18MiB
+	}
+	reverse_proxy web:3000 {
+		header_up -X-Vx-Client
+		flush_interval -1
+	}
+}

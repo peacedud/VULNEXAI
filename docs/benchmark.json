@@ -1,0 +1,12 @@
+{
+  "task": "Flexible Python requirement declarations only",
+  "cases": 6,
+  "true_positives": 3,
+  "false_positives": 0,
+  "false_negatives": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "parser_failures": 0,
+  "median_process_ms": 132.47,
+  "ai_enabled": false
+}
